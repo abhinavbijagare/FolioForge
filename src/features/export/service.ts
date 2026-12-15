@@ -14,6 +14,8 @@ import { validateProject } from "./validate";
 import { createZip } from "./zip";
 
 const run = promisify(execFile);
+const npmCommand = process.platform === "win32" ? "cmd.exe" : "npm";
+const npmArgs = process.platform === "win32" ? ["/d", "/s", "/c", "npm.cmd"] : [];
 
 /** Installs dependencies and runs the production build in an isolated temp directory. */
 export async function verifyProjectBuild(files: ProjectFiles): Promise<void> {
@@ -30,8 +32,8 @@ export async function verifyProjectBuild(files: ProjectFiles): Promise<void> {
       maxBuffer: 10 * 1024 * 1024,
       env: { ...process.env, CI: "1", NODE_ENV: nodeEnv },
     });
-    await run("npm", ["install", "--no-audit", "--no-fund", "--loglevel=error"], opts("development"));
-    await run("npm", ["run", "build"], opts("production"));
+    await run(npmCommand, [...npmArgs, "install", "--no-audit", "--no-fund", "--loglevel=error"], opts("development"));
+    await run(npmCommand, [...npmArgs, "run", "build"], opts("production"));
   } catch (error) {
     const e = error as { stderr?: string; stdout?: string; message: string };
     const tail = `${e.stdout ?? ""}\n${e.stderr ?? ""}`.trim().split("\n").slice(-12).join("\n");
