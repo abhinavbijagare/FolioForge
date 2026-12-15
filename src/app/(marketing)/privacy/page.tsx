@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <h2>What we store</h2>
       <ul>
         <li>Your portfolio draft, profile photo, and design settings are stored in this browser&apos;s local storage. They are not uploaded to FolioForge servers.</li>
-        <li>You can download a JSON backup or README. These files are saved only when you choose to download them.</li>
+        <li>You can download a deployable Project ZIP or README. Project content is sent to the export endpoint only while creating the download and is not stored there.</li>
         <li>Clearing this site&apos;s browser data removes the locally saved draft. Keep a backup if you want to preserve it.</li>
       </ul>
       <h2>Third parties</h2>

@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
   // The ZIP exporter reads the portfolio kit source files at runtime; make sure they ship with the route.
   outputFileTracingIncludes: {
     "/api/export/zip": ["./src/portfolio-kit/**/*"],
+    "/api/export/local": ["./src/portfolio-kit/**/*"],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];

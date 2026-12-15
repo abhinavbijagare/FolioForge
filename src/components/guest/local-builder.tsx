@@ -1,8 +1,9 @@
 "use client";
 
-import { Download, FileText, Plus, Printer, Trash2, Upload } from "lucide-react";
+import { Download, FileText, Loader2, Plus, Printer, Trash2, Upload } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import JSZip from "jszip";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/ui/brand";
 import { SourceImport } from "@/components/guest/source-import";
@@ -59,6 +60,7 @@ export function LocalBuilder({ initialTemplate }: { initialTemplate: TemplateId 
   const [saveMessage, setSaveMessage] = useState("Loading local draft…");
   const [imageError, setImageError] = useState("");
   const [backupError, setBackupError] = useState("");
+  const [downloadingProject, setDownloadingProject] = useState(false);
   const backupInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -142,7 +144,16 @@ export function LocalBuilder({ initialTemplate }: { initialTemplate: TemplateId 
   const restoreBackup = async (file?: File) => {
     if (!file) return;
     try {
-      const parsed: unknown = JSON.parse(await file.text());
+      let parsed: unknown;
+      if (/\.zip$/i.test(file.name) || file.type === "application/zip") {
+        const zip = await JSZip.loadAsync(await file.arrayBuffer());
+        const dataFile = Object.values(zip.files).find((entry) => !entry.dir && entry.name.endsWith("/src/data/portfolio.json")) ??
+          zip.file("src/data/portfolio.json");
+        if (!dataFile) throw new Error("This project ZIP does not contain the FolioForge portfolio data.");
+        parsed = JSON.parse(await dataFile.async("string"));
+      } else {
+        parsed = JSON.parse(await file.text());
+      }
       if (!isLocalDraft(parsed)) throw new Error("This file is not a valid FolioForge portfolio backup.");
       setContent(parsed.content);
       setDesign(parsed.design);
@@ -154,7 +165,34 @@ export function LocalBuilder({ initialTemplate }: { initialTemplate: TemplateId 
       setBackupError(error instanceof Error ? error.message : "Could not restore this backup file.");
     }
   };
-  const downloadBackup = () => downloadText("folioforge-portfolio.json", JSON.stringify({ templateId, content, design }, null, 2), "application/json");
+  const downloadProject = async () => {
+    setDownloadingProject(true);
+    setBackupError("");
+    try {
+      const response = await fetch("/api/export/local", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: content.personal.fullName ? `${content.personal.fullName}'s portfolio` : "My portfolio", templateId, content, design }),
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error?.message || "Could not create the portfolio project.");
+      }
+      const blob = await response.blob();
+      const disposition = response.headers.get("Content-Disposition") || "";
+      const match = /filename="([^"]+)"/.exec(disposition);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = match?.[1] || "folioforge-portfolio.zip";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      setBackupError(error instanceof Error ? error.message : "Could not download the portfolio project.");
+    } finally {
+      setDownloadingProject(false);
+    }
+  };
   const downloadReadme = () => downloadText("README.md", generateReadme(content, defaultReadmeOptions()));
   const skills = content.skills.flatMap((group) => group.items).join(", ");
 
@@ -165,10 +203,10 @@ export function LocalBuilder({ initialTemplate }: { initialTemplate: TemplateId 
         <p className="text-xs text-muted" role="status" aria-live="polite">{saveMessage} · private to this browser</p>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="secondary" onClick={downloadReadme} icon={<FileText className="size-4" />}>README</Button>
-          <Button size="sm" variant="secondary" onClick={downloadBackup} icon={<Download className="size-4" />}>Backup</Button>
-          <Button size="sm" variant="secondary" onClick={() => backupInput.current?.click()} icon={<Upload className="size-4" />}>Restore</Button>
+          <Button size="sm" variant="secondary" loading={downloadingProject} onClick={() => void downloadProject()} icon={downloadingProject ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}>Project ZIP</Button>
+          <Button size="sm" variant="secondary" onClick={() => backupInput.current?.click()} icon={<Upload className="size-4" />}>Import</Button>
           <Button size="sm" onClick={() => window.print()} icon={<Printer className="size-4" />}>Print / Save PDF</Button>
-          <input ref={backupInput} type="file" accept=".json,application/json" className="sr-only" aria-label="Restore portfolio backup" onChange={(event) => { void restoreBackup(event.target.files?.[0]); event.target.value = ""; }} />
+          <input ref={backupInput} type="file" accept=".zip,.json,application/zip,application/json" className="sr-only" aria-label="Import portfolio backup" onChange={(event) => { void restoreBackup(event.target.files?.[0]); event.target.value = ""; }} />
         </div>
       </header>
 
@@ -177,7 +215,7 @@ export function LocalBuilder({ initialTemplate }: { initialTemplate: TemplateId 
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-accent">No account needed</p>
             <h1 className="mt-1 text-2xl font-semibold">Build your portfolio</h1>
-            <p className="mt-2 text-sm text-muted">Your draft stays in this browser. Download a JSON backup to keep a copy elsewhere.</p>
+            <p className="mt-2 text-sm text-muted">Your draft stays in this browser. Download a ready-to-run ZIP project to keep a copy or deploy it.</p>
           </div>
 
           {restoreError && (

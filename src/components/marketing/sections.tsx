@@ -28,7 +28,7 @@ export function HowItWorks() {
     ["Choose a template", "Pick from eleven designs and switch styles any time."],
     ["Add your details", "Write your introduction, skills and project highlights."],
     ["Make it yours", "Upload a profile photo, choose typography and adjust the accent colour."],
-    ["Preview & export", "Your draft saves in this browser. Download a README or JSON backup, or print to PDF."],
+    ["Preview & export", "Your draft saves in this browser. Download a ready-to-run project ZIP or README, or print to PDF."],
   ];
   return (
     <Section id="how">
@@ -55,7 +55,7 @@ export function Features() {
     { icon: Upload, t: "Profile photo upload", d: "Add a portrait to templates where a profile image helps the layout shine." },
     { icon: FileText, t: "README download", d: "Generate a profile README from your portfolio and save it as a Markdown file." },
     { icon: ShieldCheck, t: "Private local drafts", d: "No sign-in or database is needed. Drafts stay in this browser until you clear its site data." },
-    { icon: Download, t: "Portable backups", d: "Download your portfolio data as JSON or print the preview to save a PDF." },
+    { icon: Download, t: "Portable projects", d: "Download a ready-to-run project ZIP or print the preview to save a PDF." },
   ];
   return (
     <Section id="features" tone="alt">
@@ -122,7 +122,7 @@ export function ResumeAndCustomize() {
             <ul className="mt-5 space-y-3 text-sm text-muted">
               <li>No account, sign-in or database is required to start.</li>
               <li>Your portfolio draft is stored in this browser&apos;s local storage.</li>
-              <li>Download a JSON backup to move your draft to another device.</li>
+              <li>Download a Project ZIP to move your draft to another device or deploy it.</li>
               <li>Clear this site&apos;s browser data to remove the locally saved draft.</li>
             </ul>
           </div>
@@ -132,7 +132,7 @@ export function ResumeAndCustomize() {
             <Palette className="size-5 text-accent" aria-hidden />
             <h3 className="mt-4 font-display text-3xl">Design every detail</h3>
             <div className="mt-5 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-muted">
-              {["Eleven distinct templates", "Profile photo upload", "Colour and typography", "Project highlights", "Responsive live preview", "README download", "JSON backup", "Print-ready layout"].map((x) => (
+              {["Eleven distinct templates", "Profile photo upload", "Colour and typography", "Project highlights", "Responsive live preview", "README download", "Project ZIP export", "Print-ready layout"].map((x) => (
                 <span key={x} className="flex gap-2">
                   <Sparkles className="mt-0.5 size-3.5 shrink-0 text-accent" aria-hidden />
                   {x}
@@ -150,9 +150,9 @@ export function Faq() {
   const items = [
     ["Do I need an account?", "No. Click Get started and build directly in your browser."],
     ["Where is my draft saved?", "Your draft is saved in this browser on this device. It is not uploaded to a server."],
-    ["Can I move my draft to another device?", "Download a JSON backup, then use Restore in the builder on the other device."],
+    ["Can I move my draft to another device?", "Download the portfolio Project ZIP, then use Import in the builder on the other device."],
     ["Can I import GitHub and LinkedIn data?", "Yes. GitHub public repositories and profile details can be imported directly. For LinkedIn, upload CSV files from its official data export; a profile URL alone cannot be used to fetch profile details."],
-    ["Can I publish my portfolio online?", "This no-login version is browser-only. You can preview, print to PDF and download your data, but online publishing is not available here."],
+    ["Can I publish my portfolio online?", "Yes. The downloaded Project ZIP is a complete Vite + React website. Deploy the build folder or import the project into a static hosting provider."],
     ["Does it cost anything to use?", "No. Every template, local draft, README and backup feature is free."],
     ["Can I download a README?", "Yes. Use the README button in the builder to download a Markdown file."],
   ];
